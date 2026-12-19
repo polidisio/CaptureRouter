@@ -54,7 +54,7 @@ macOS menu bar app that sorts and renames your screenshots **without changing ho
 - Optional monthly subfolder, pause, launch at login. Video (⇧⌘5) is moved without OCR.
 
 ### Privacy
-Everything happens on your Mac. Text is read with Vision (OCR) and the title is proposed by Apple Intelligence's on-device model (FoundationModels). No network, no accounts, no analytics. It only accesses folders you authorize (App Sandbox + security-scoped bookmarks).
+Everything happens on your Mac. Text is read with Vision (OCR) and the title is proposed by Apple Intelligence's on-device model (FoundationModels). No network, no accounts, no analytics. It only accesses folders you authorize (App Sandbox + security-scoped bookmarks). [Full privacy policy](https://saraiba.eu/privacy/capturerouter).
 
 ### File safety
 It never deletes or overwrites: on any error the screenshot stays where it was, and a duplicate name gets a suffix (`-2`).
