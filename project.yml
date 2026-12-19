@@ -1,0 +1,53 @@
+name: CaptureRouter
+options:
+  developmentLanguage: es
+  bundleIdPrefix: com.polidisio
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  configs:
+    Debug:
+      ENABLE_TESTABILITY: YES
+      ENABLE_HARDENED_RUNTIME: NO
+  base:
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "6.0"
+    PRODUCT_NAME: "$(TARGET_NAME)"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: DQ7D6387N8
+targets:
+  CaptureRouter:
+    type: application
+    platform: macOS
+    sources: [CaptureRouter]
+    info:
+      path: CaptureRouter/Resources/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: CaptureRouter
+        LSApplicationCategoryType: public.app-category.productivity
+        ITSAppUsesNonExemptEncryption: false
+        NSHumanReadableCopyright: "© 2026 Jose Maudisio"
+    entitlements:
+      path: CaptureRouter/Resources/CaptureRouter.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.polidisio.CaptureRouter
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+  CaptureRouterTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [CaptureRouterTests]
+    dependencies:
+      - target: CaptureRouter
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/CaptureRouter.app/Contents/MacOS/CaptureRouter"
