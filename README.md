@@ -15,7 +15,7 @@ App de barra de menús para macOS que ordena y renombra tus capturas de pantalla
 - Subcarpeta mensual opcional, pausa, inicio al abrir sesión. El vídeo (⇧⌘5) se mueve sin OCR.
 
 ### Privacidad
-Todo ocurre en tu Mac. El texto se lee con Vision (OCR) y el título lo propone el modelo local de Apple Intelligence (FoundationModels). Sin red, sin cuentas, sin analíticas. Solo accede a las carpetas que tú autorizas (App Sandbox + security-scoped bookmarks).
+Todo ocurre en tu Mac. El texto se lee con Vision (OCR) y el título lo propone el modelo local de Apple Intelligence (FoundationModels). Sin red, sin cuentas, sin analíticas. Solo accede a las carpetas que tú autorizas (App Sandbox + security-scoped bookmarks). [Política de privacidad completa](https://saraiba.eu/privacy/capturerouter).
 
 ### Seguridad de tus archivos
 Nunca borra ni sobrescribe: ante cualquier error la captura se queda donde estaba, y un nombre duplicado recibe un sufijo (`-2`).
