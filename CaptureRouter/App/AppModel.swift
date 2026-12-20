@@ -7,20 +7,33 @@ import ServiceManagement
 @MainActor @Observable
 final class AppModel {
     static let shared = AppModel()
-    var settings: AppSettings { didSet { save() } }
+    var settings: AppSettings { didSet { save(); finder?.retryDeferred() } }
     var history: [MoveRecord] = []
     var lastError: String?
     var watchStatus: [String: Bool] = [:]
     var watchedDirs: [URL] = []
+    /// Carpetas vigiladas cuyo permiso (bookmark) ya no se puede resolver.
+    var unresolvedWatched: [String] = []
 
     @ObservationIgnored private let tracker = AppTracker()
     @ObservationIgnored private var finder: CaptureFinder?
     @ObservationIgnored private let log = Logger(subsystem: "com.polidisio.CaptureRouter", category: "pipeline")
 
-    private static var storeURL: URL {
+    private static var supportDir: URL {
         let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "CaptureRouter")
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d.appending(path: "settings.json")
+        return d
+    }
+    private static var storeURL: URL { supportDir.appending(path: "settings.json") }
+    /// Capturas detectadas y aún sin mover: sobreviven a cerrar la app.
+    private static var pendingURL: URL { supportDir.appending(path: "pending.json") }
+
+    private static func loadPending() -> Set<String> {
+        guard let data = try? Data(contentsOf: pendingURL), let a = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return Set(a)
+    }
+    private func savePending(_ p: Set<String>) {
+        if let data = try? JSONEncoder().encode(p.sorted()) { try? data.write(to: Self.pendingURL, options: .atomic) }
     }
 
     #if DEBUG
@@ -75,33 +88,59 @@ final class AppModel {
         #endif
         // Reabre los permisos guardados (App Sandbox).
         for d in settings.destinations { if let b = d.bookmark { _ = Bookmarks.resolve(b) } }
-        let folders = settings.watched.compactMap { Bookmarks.resolve($0.bookmark) }
-        let f = CaptureFinder(folders: folders, excluded: { [weak self] in self?.settings.destinations.map(\.url) ?? [] }) { [weak self] url in
-            Task { @MainActor in await self?.process(url) }
+        let (folders, broken) = Bookmarks.resolve(settings.watched)
+        unresolvedWatched = broken
+        let f = CaptureFinder(folders: folders, excluded: { [weak self] in self?.settings.destinations.map(\.url) ?? [] },
+                              pending: Self.loadPending()) { [weak self] url in
+            Task { @MainActor in
+                guard let self else { return }
+                let outcome = await self.process(url)
+                self.finder?.complete(url, outcome)
+            }
         }
         f.onStatus = { [weak self] st in Task { @MainActor in self?.watchStatus = st } }
+        f.onPendingChange = { [weak self] p in self?.savePending(p) }
         f.start(); finder = f; watchedDirs = f.watched
     }
 
     // MARK: Carpetas (elegidas por el usuario)
 
-    func addWatched(_ dir: URL) {
-        guard let b = Bookmarks.make(dir) else { lastError = String(localized: "No se pudo guardar el permiso de \(dir.lastPathComponent)"); return }
+    /// Muestra el motivo del rechazo (barra de menús y aviso) sin tocar la configuración.
+    private func reject(_ message: String) {
+        lastError = message
+        let a = NSAlert(); a.alertStyle = .warning; a.messageText = message
+        NSApp.activate(); a.runModal()
+    }
+
+    @discardableResult
+    func addWatched(_ dir: URL) -> Bool {
+        if settings.destinationCovers(watched: dir) {
+            reject(String(localized: "«\(dir.lastPathComponent)» es (o está dentro de) una carpeta destino. Elige otra carpeta para vigilar o cambia el destino.")); return false
+        }
+        guard let b = Bookmarks.make(dir) else { lastError = String(localized: "No se pudo guardar el permiso de \(dir.lastPathComponent)"); return false }
         _ = dir.startAccessingSecurityScopedResource()
         if finder == nil { start() }
         finder?.add(dir)
-        if !settings.watched.contains(where: { $0.path == dir.path }) { settings.watched.append(WatchedFolder(path: dir.path, bookmark: b)) }
+        if let i = settings.watched.firstIndex(where: { $0.path == dir.path }) { settings.watched[i].bookmark = b }   // renueva un permiso roto
+        else { settings.watched.append(WatchedFolder(path: dir.path, bookmark: b)) }
+        unresolvedWatched.removeAll { $0 == dir.path }
         watchedDirs = finder?.watched ?? []
+        lastError = nil
+        return true
     }
 
     func removeWatched(_ dir: URL) {
         finder?.remove(dir)
         settings.watched.removeAll { $0.path == dir.path }
+        unresolvedWatched.removeAll { $0 == dir.path }
         watchedDirs = finder?.watched ?? []
     }
 
     @discardableResult
     func addDestination(_ dir: URL, name: String? = nil) -> Destination? {
+        if settings.watchedFolderCovered(byDestination: dir) {
+            reject(String(localized: "«\(dir.lastPathComponent)» es (o contiene) una carpeta vigilada. Elige un destino distinto de la carpeta donde macOS guarda las capturas.")); return nil
+        }
         guard let b = Bookmarks.make(dir) else { lastError = String(localized: "No se pudo guardar el permiso de \(dir.lastPathComponent)"); return nil }
         _ = dir.startAccessingSecurityScopedResource()
         let d = Destination(name: name ?? dir.lastPathComponent, path: dir.path, bookmark: b)
@@ -111,6 +150,9 @@ final class AppModel {
     }
 
     func changeDestinationFolder(_ id: UUID, to dir: URL) {
+        if settings.watchedFolderCovered(byDestination: dir) {
+            reject(String(localized: "«\(dir.lastPathComponent)» es (o contiene) una carpeta vigilada. Elige un destino distinto de la carpeta donde macOS guarda las capturas.")); return
+        }
         guard let i = settings.destinations.firstIndex(where: { $0.id == id }), let b = Bookmarks.make(dir) else { return }
         _ = dir.startAccessingSecurityScopedResource()
         settings.destinations[i].path = dir.path
@@ -123,7 +165,10 @@ final class AppModel {
         if settings.defaultDestinationID == id { settings.defaultDestinationID = settings.destinations.first?.id }
     }
 
-    var blockedDirs: [String] { watchStatus.filter { !$0.value }.keys.sorted() }
+    /// Carpetas que no se pueden vigilar: sin acceso o con el permiso roto.
+    var blockedDirs: [String] { Array(Set(watchStatus.filter { !$0.value }.keys).union(unresolvedWatched)).sorted() }
+    /// Carpetas vigiladas que un destino iguala o contiene: la app no las vigila.
+    var conflictDirs: [String] { settings.conflictingWatched.map(\.path).sorted() }
 
     /// Espera a que el archivo deje de crecer (captura/vídeo terminado).
     private func waitStable(_ url: URL) async -> Bool {
@@ -143,15 +188,23 @@ final class AppModel {
 
     // MARK: Pipeline
 
-    func process(_ url: URL) async {
+    /// Nunca marca la captura como vista por su cuenta: devuelve `.retry` si no pudo terminar
+    /// (pausa, sin destino, archivo inestable, fallo al mover) y el buscador la reintenta.
+    func process(_ url: URL) async -> CaptureFinder.Outcome {
+        if settings.paused { return .retry(after: 3600) }      // un cambio de ajustes (despausar) la reintenta antes
         let ok = await waitStable(url)
-        if !ok { log.error("no estable/accesible: \(url.path, privacy: .public)") }
-        guard !settings.paused, !isInsideDestination(url), ok else { return }
+        if !ok {
+            if !FileManager.default.fileExists(atPath: url.path) { return .finished }   // ya no existe: nada que hacer
+            log.error("no estable/accesible: \(url.path, privacy: .public)")
+            return .retry(after: 30)
+        }
+        if settings.paused { return .retry(after: 3600) }
+        if isInsideDestination(url) { return .finished }
         let isVideo = ["mov", "mp4"].contains(url.pathExtension.lowercased())
         let text = isVideo ? "" : await Namer.ocr(url)
         let appName = tracker.name, bundle = tracker.bundleID
         guard let dest = Router.route(appName: appName, bundleID: bundle, text: text, settings: settings) else {
-            lastError = String(localized: "Elige una carpeta destino en Ajustes"); return
+            lastError = String(localized: "Elige una carpeta destino en Ajustes"); return .retry(after: 3600)
         }
         let slug = isVideo ? nil : await Namer.suggestSlug(text: text, app: appName)
         let now = Date()
@@ -162,8 +215,11 @@ final class AppModel {
             history.insert(MoveRecord(from: url, to: target, date: now), at: 0)
             history = Array(history.prefix(10))
             lastError = nil
+            return .finished
         } catch {
             lastError = String(localized: "No se pudo mover \(url.lastPathComponent): \(error.localizedDescription)")
+            log.error("mover falló, se reintenta: \(url.path, privacy: .public)")
+            return .retry(after: 30)
         }
     }
 

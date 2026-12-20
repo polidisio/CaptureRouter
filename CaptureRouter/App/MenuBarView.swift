@@ -19,6 +19,9 @@ struct MenuBarView: View {
         ForEach(model.blockedDirs, id: \.self) { d in
             Button("⚠︎ Sin acceso a \((d as NSString).lastPathComponent) — pulsa para ajustar") { NSApp.activate(); openSettings() }
         }
+        ForEach(model.conflictDirs, id: \.self) { d in
+            Button("⚠︎ «\((d as NSString).lastPathComponent)» coincide con un destino — pulsa para ajustar") { NSApp.activate(); openSettings() }
+        }
         Divider()
         if model.history.isEmpty {
             Text("Sin capturas recientes")

@@ -850,6 +850,74 @@
           }
         }
       }
+    },
+    "«%@» es (o está dentro de) una carpeta destino. Elige otra carpeta para vigilar o cambia el destino.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» es (o está dentro de) una carpeta destino. Elige otra carpeta para vigilar o cambia el destino."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is (or is inside) a destination folder. Choose another folder to watch or change the destination."
+          }
+        }
+      }
+    },
+    "«%@» es (o contiene) una carpeta vigilada. Elige un destino distinto de la carpeta donde macOS guarda las capturas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» es (o contiene) una carpeta vigilada. Elige un destino distinto de la carpeta donde macOS guarda las capturas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is (or contains) a watched folder. Choose a destination different from the folder where macOS saves screenshots."
+          }
+        }
+      }
+    },
+    "⚠︎ «%@» coincide con un destino — pulsa para ajustar": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠︎ «%@» coincide con un destino — pulsa para ajustar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠︎ “%@” matches a destination — click to fix"
+          }
+        }
+      }
+    },
+    "coincide con un destino": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "coincide con un destino"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "matches a destination"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
