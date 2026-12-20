@@ -1,24 +1,26 @@
-# Tareas
-- [x] Fase 1 Scaffold (project.yml, CLAUDE.md, SPEC.md)
-- [x] Fase 2 Core: ScreenCaptureConfig, Watcher, Mover, nombre fallback
-- [x] Fase 3 Namer: Vision + FoundationModels (compila; sin probar en vivo)
-- [x] Fase 4 Router + AppTracker + Ajustes (destinos, reglas)
-- [x] Fase 5 parcial: deshacer, login item, restaurar location
-- [x] Tests unitarios (5/5 verdes)
-- [ ] E2E real con capturas (cambia `location` del sistema → requiere OK de Jose)
-- [ ] Firma/notarización o uso local; icono; vídeo probado; confirmar sin red
+# Tareas — CaptureRouter
 
-## Review
-Build y tests OK el 2026-12-18. Pendiente validar E2E, calidad de nombres IA y detección de app frontal en capturas reales.
+## Hecho
+- [x] Scaffold, Core (Mover, nombres), Namer (Vision + FoundationModels), Router, AppTracker, Ajustes
+- [x] Sandbox con security-scoped bookmarks, onboarding, icono, metadatos Store, privacidad
+- [x] Archive + export `.pkg` firmado (equipo DQ7D6387N8); v1.0 (1) subida a App Store Connect
+- [x] Repo público `polidisio/CaptureRouter`, README es/en, política de privacidad en https://saraiba.eu/privacy/capturerouter
+- [x] QA — 3 hallazgos altos corregidos (PR #2): no perder capturas (pendientes + reintento), baseline seguro, validar solapes origen/destino
+- [x] Tests: 11 de robustez nuevos (SwiftPM) + CoreTests
 
-# Publicación Mac App Store — CaptureRouter (2026-12-18)
-Decisiones de Jose: Mac App Store con sandbox · equipo DQ7D6387N8 · nombre CaptureRouter · bundle id com.polidisio.CaptureRouter · icono propio (1024 + hoja con AppIcon clásico 824/1024 y template de menubar).
-- [x] 1 Renombrar proyecto a CaptureRouter (carpetas, módulo, @main, logs, docs)
-- [x] 2 Sandbox: entitlements (app-sandbox, user-selected rw, bookmarks), quitar `defaults`/`killall`, carpetas con security-scoped bookmarks (vigiladas y destinos), onboarding de primera ejecución
-- [x] 3 Icono: AppIcon.appiconset (tesela 824 en lienzo 1024, esquinas transparentes) + MenuBarIcon template
-- [x] 4 Metadatos Store: categoría, ITSAppUsesNonExemptEncryption, PrivacyInfo.xcprivacy, firma Mac App Store
-- [x] 5 Archive + validación (xcodebuild archive/exportArchive) → .pkg
-- [x] 6 (parcial) Textos de ficha en store/ficha-app-store.md (descripción, palabras clave, privacidad, soporte) — **subida a App Store Connect solo con OK explícito de Jose**
+## En curso
+- [ ] Build 1.0.1 (2) a TestFlight para probar PR #2
+- [ ] Prueba manual: pausar → capturar → reanudar (debe moverse sola); cerrar app con pendientes y reabrir
+- [ ] ⌘U completo en Xcode (`xcodebuild test` se cuelga con el aviso de macOS en CLI)
 
-## Review publicación
-Archive y export OK (`dist/export/CaptureRouter.pkg`, firmado con equipo DQ7D6387N8). E2E con sandbox probado: selector de carpetas, bookmarks persistentes tras reinicio, OCR+IA, movimiento. Pendiente: crear ficha en App Store Connect, capturas de pantalla, URL de privacidad, subida (requiere OK de Jose).
+## Pendiente (QA medios/bajos)
+- [ ] App frontal al momento tardío de la captura
+- [ ] Bookmarks obsoletos: renovar al detectar `isStale`
+- [ ] Copia/restauración de ajustes
+- [ ] Estabilidad de archivo y timeout de OCR
+- [ ] LICENSE y CI (GitHub Actions)
+- [ ] Mergear PR #2 tras TestFlight OK
+- [ ] Sin red confirmado en build final (`nettop`/Little Snitch)
+
+## Reglas
+- Subida a App Store Connect solo con OK explícito de Jose (OK dado el 2026-12-20 para TestFlight 1.0.1 (2)).
