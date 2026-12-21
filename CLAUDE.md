@@ -4,7 +4,7 @@
 
 ## Project Info
 - **Qué es:** app de barra de menús para macOS. Deja capturar con ⇧⌘4/5/6 igual que siempre, y mueve cada captura a la carpeta que toca (reglas o destino por defecto) renombrándola con IA **on-device**.
-- **Owner:** Jose Maudisio (@polidisio) · **Actualizado:** 2026-12-20 · **Estado:** [ACTIVE] v1.0 subida a App Store Connect; repo público `github.com/polidisio/CaptureRouter`. Correcciones del QA en curso (PR #2). Ver `SPEC.md` y `tasks/todo.md`.
+- **Owner:** Jose Maudisio (@polidisio) · **Actualizado:** 2026-12-20 · **Estado:** [ACTIVE] v1.0 subida a App Store Connect; repo público `github.com/polidisio/CaptureRouter`. 1.0.1 (2) en TestFlight con las correcciones del QA (PR #2 mergeado). Ver `SPEC.md` y `tasks/todo.md`.
 
 ## Quick Start
 ```bash
