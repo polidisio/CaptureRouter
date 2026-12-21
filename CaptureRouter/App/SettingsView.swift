@@ -89,17 +89,31 @@ struct RulesTab: View {
 
 struct WatchTab: View {
     @Environment(AppModel.self) private var model
+
+    private enum Problem { case noAccess, conflict }
+
+    private func problem(_ path: String) -> Problem? {
+        if model.conflictDirs.contains(path) { return .conflict }
+        if model.watchStatus[path] == false || model.unresolvedWatched.contains(path) { return .noAccess }
+        return nil
+    }
+
     var body: some View {
+        let rows = (model.watchedDirs.map(\.path) + model.unresolvedWatched).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         VStack(alignment: .leading) {
             Text("Carpetas donde macOS guarda tus capturas. Si una aparece sin acceso, pulsa «Añadir carpeta…» y elígela: así macOS concede el permiso.").font(.caption).padding([.horizontal, .top])
-            List(model.watchedDirs, id: \.self) { d in
+            List(rows, id: \.self) { path in
                 HStack {
-                    Image(systemName: model.watchStatus[d.path] == false ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        .foregroundStyle(model.watchStatus[d.path] == false ? .orange : .green)
-                    Text(d.path).lineLimit(1).truncationMode(.middle)
+                    Image(systemName: problem(path) == nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(problem(path) == nil ? .green : .orange)
+                    Text(path).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    if model.watchStatus[d.path] == false { Text("sin acceso").font(.caption).foregroundStyle(.orange) }
-                    Button(role: .destructive) { model.removeWatched(d) } label: { Image(systemName: "trash") }
+                    switch problem(path) {
+                    case .noAccess: Text("sin acceso").font(.caption).foregroundStyle(.orange)
+                    case .conflict: Text("coincide con un destino").font(.caption).foregroundStyle(.orange)
+                    case nil: EmptyView()
+                    }
+                    Button(role: .destructive) { model.removeWatched(URL(fileURLWithPath: path)) } label: { Image(systemName: "trash") }
                 }
             }
             Button("Añadir carpeta…") {

@@ -2,7 +2,7 @@
 
 **Nombre:** CaptureRouter *(comprobar disponibilidad al crear la app; alternativa: "CaptureRouter – Capturas ordenadas")*
 **Bundle ID:** com.polidisio.CaptureRouter · **SKU:** capturerouter-macos · **Equipo:** DQ7D6387N8
-**Categoría:** Productividad (secundaria: Utilidades) · **Precio:** a decidir · **Versión:** 1.0.0 (1)
+**Categoría:** Productividad (secundaria: Utilidades) · **Precio:** a decidir · **Versión:** 1.0.1 (2) — build para TestFlight; 1.0 (1) ya subida
 **Requisitos:** macOS 26 o posterior. La IA de nombres necesita Apple Intelligence; sin ella nombra con el texto de la captura.
 
 ## Subtítulo (≤30)
@@ -31,9 +31,9 @@ CONTROL TOTAL
 ## Palabras clave (≤100)
 capturas,pantalla,screenshot,organizar,renombrar,carpetas,OCR,reglas,productividad,menubar
 
-## URLs (pendientes de Jose)
+## URLs
 - Soporte: https://github.com/polidisio/CaptureRouter  *(o la web que prefieras)*
-- Política de privacidad: debe ser una URL pública. Texto base abajo.
+- Política de privacidad (publicada): https://saraiba.eu/privacy/capturerouter — texto base abajo.
 
 ## Privacidad (App Privacy en ASC)
 «Datos no recopilados». Sin seguimiento. Sin red.

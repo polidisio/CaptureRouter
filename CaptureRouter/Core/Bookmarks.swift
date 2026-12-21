@@ -13,4 +13,11 @@ enum Bookmarks {
         _ = url.startAccessingSecurityScopedResource()
         return url
     }
+
+    /// Resuelve las carpetas vigiladas; las que no se pueden resolver se devuelven aparte (no se pierden en silencio).
+    static func resolve(_ folders: [WatchedFolder]) -> (urls: [URL], broken: [String]) {
+        var urls: [URL] = [], broken: [String] = []
+        for f in folders { if let u = resolve(f.bookmark) { urls.append(u) } else { broken.append(f.path) } }
+        return (urls, broken)
+    }
 }
