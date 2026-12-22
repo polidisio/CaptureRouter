@@ -1,10 +1,8 @@
 # CLAUDE.md — CaptureRouter
 
-> Reglas para coding agents en este proyecto. Origen de las reglas de Jose: vault Obsidian `Saraiba` (`CLAUDE.md`, `shared/coding-best-practices.md`, `shared/projects-claude/CLAUDE.md`).
-
 ## Project Info
 - **Qué es:** app de barra de menús para macOS. Deja capturar con ⇧⌘4/5/6 igual que siempre, y mueve cada captura a la carpeta que toca (reglas o destino por defecto) renombrándola con IA **on-device**.
-- **Owner:** Jose Maudisio (@polidisio) · **Actualizado:** 2026-12-20 · **Estado:** [ACTIVE] v1.0 subida a App Store Connect; repo público `github.com/polidisio/CaptureRouter`. 1.0.1 (2) en TestFlight con las correcciones del QA (PR #2 mergeado). Ver `SPEC.md` y `tasks/todo.md`.
+- **Estado:** v1.0 subida a App Store Connect; repo público `github.com/polidisio/CaptureRouter`. 1.0.1 (2) en TestFlight con las correcciones del QA (PR #2 mergeado). Ver `SPEC.md` y `tasks/todo.md`.
 
 ## Quick Start
 ```bash
@@ -32,25 +30,6 @@ Flujo: carpeta vigilada (elegida por el usuario) → CaptureFinder → `AppModel
 - Publicación: bundle `com.polidisio.CaptureRouter`, equipo DQ7D6387N8, ficha en `store/ficha-app-store.md`, privacidad en `https://saraiba.eu/privacy/capturerouter`. v1.0 ya subida; cualquier versión nueva a App Store Connect solo con OK explícito de Jose.
 - Privacidad: OCR e IA solo locales. No añadir red, analytics ni APIs cloud sin pedirlo explícitamente (Jose trabaja en seguridad/ISMS).
 - Nombres de archivo: ASCII, guiones, ≤60 chars (`Namer.sanitize`).
-
-## Reglas de Jose (del vault)
-**Idioma/comunicación:** responder en español; conciso pero completo; explicar el "por qué"; si no sabes algo, decirlo, no inventar.
-
-**Workflow:**
-- Tarea con >3 pasos → plan primero en `tasks/todo.md`, confirmar antes de empezar, marcar progreso, añadir review al final.
-- Si algo sale mal: parar y replanear. Tras cada corrección de Jose, anotar en `lessons.md` (qué falló, por qué, cómo evitarlo).
-- **Proof of work:** nada es "done" sin tests pasando, logs revisados y diff comparado. Pregúntate: ¿lo aprobaría un senior engineer?
-- Bugs: arreglar con logs y tests de forma autónoma, causa raíz, sin parches temporales.
-
-**Principios:** cambio más pequeño posible; tocar solo lo necesario; DRY; elegancia sobre hacks; preferir editar a crear archivos; seguir convenciones existentes.
-
-**Seguridad:** nunca hardcodear credenciales/tokens (van a Vaultwarden, no al vault ni al repo); no exfiltrar datos privados; validar input; no exponer secretos en logs.
-
-**Acciones destructivas:** pedir confirmación antes. En el vault: nada se borra, se archiva en `archive/`.
-
-**Git:** commits `feat: / fix: / docs: / refactor: / test:` con mensaje descriptivo. Repo previsto `github.com/polidisio/CaptureRouter`.
-
-**Vault Obsidian** (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Saraiba/`): solo lectura como referencia; si hay que dejar algo, va a `inbox/`, nunca a otras carpetas ni editar su `CLAUDE.md`/`index.md`. Enlaces con ruta completa y alias.
 
 ## Testing
 `xcodebuild ... test` debe pasar antes de dar nada por hecho. E2E manual: ver "Verificación" en `SPEC.md`.
